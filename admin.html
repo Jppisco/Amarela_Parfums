@@ -1,123 +1,246 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Administrar · Amarela Parfums</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="icon" href="/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/style.css">
-</head>
-<body>
-<header><img src="/logo.svg" alt="" style="width:64px;display:block;margin:0 auto 6px"><h1 class="serif">AMARELA</h1><p>PANEL DE ADMINISTRACIÓN</p></header>
-<main style="max-width:640px">
-  <section class="panel" id="login">
-    <h2 class="serif">Ingresar</h2>
-    <label>Usuario</label><input id="u" autocomplete="username">
-    <label>Contraseña</label><input id="p" type="password" autocomplete="current-password">
-    <button class="btn" style="margin-top:14px" id="loginBtn">Entrar</button>
-    <div class="msg err" id="lmsg"></div>
-  </section>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Administrar · Amarela Parfums</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <img
+        src="/logo.svg"
+        alt=""
+        style="width: 64px; display: block; margin: 0 auto 6px"
+      />
+      <h1 class="serif">AMARELA</h1>
+      <p>PANEL DE ADMINISTRACIÓN</p>
+    </header>
+    <main style="max-width: 640px">
+      <section class="panel" id="login">
+        <h2 class="serif">Ingresar</h2>
+        <label>Usuario</label><input id="u" autocomplete="username" />
+        <label>Contraseña</label
+        ><input id="p" type="password" autocomplete="current-password" />
+        <button class="btn" style="margin-top: 14px" id="loginBtn">
+          Entrar
+        </button>
+        <div class="msg err" id="lmsg"></div>
+      </section>
 
-  <div id="app" style="display:none">
-    <section class="panel">
-      <h2 class="serif">Agregar loción</h2>
-      <label>Categoría</label>
-      <select id="fcat"><option value="hombre">Hombre</option><option value="mujer">Mujer</option><option value="unisex">Unisex</option></select>
-      <label>Nombre</label><input id="fname">
-      <label>Precio</label><input id="fprice" placeholder="Ej: $45.000">
-      <label>Descripción</label><textarea id="fdesc"></textarea>
-      <label>Fotos (hasta 5)</label>
-      <input id="ffiles" type="file" accept="image/*" multiple>
-      <div id="prev"></div>
-      <button class="btn" style="margin-top:14px" id="addBtn">Publicar producto</button>
-      <div class="msg" id="msg"></div>
-    </section>
-    <section class="panel">
-      <h2 class="serif">Productos publicados</h2>
-      <div id="list"></div>
-    </section>
-    <a class="btn ghost" href="/">Ver catálogo</a>
-    <button class="btn ghost" style="margin-top:8px" id="logout">Cerrar sesión</button>
-  </div>
-</main>
-<script>
-const $ = id => document.getElementById(id);
-let auth = sessionStorage.getItem("a") || "", pending = [];
+      <div id="app" style="display: none">
+        <section class="panel">
+          <h2 class="serif">Agregar loción</h2>
+          <label>Categoría</label>
+          <select id="fcat">
+            <option value="hombre">Hombre</option>
+            <option value="mujer">Mujer</option>
+            <option value="unisex">Unisex</option>
+          </select>
+          <label>Nombre</label><input id="fname" /> <label>Precio</label
+          ><input id="fprice" placeholder="Ej: $45.000" />
+          <label>Descripción</label><textarea id="fdesc"></textarea>
+          <label>Fotos (hasta 5)</label>
+          <input id="ffiles" type="file" accept="image/*" multiple />
+          <div id="prev"></div>
+          <button class="btn" style="margin-top: 14px" id="addBtn">
+            Publicar producto
+          </button>
+          <div class="msg" id="msg"></div>
+        </section>
+        <section class="panel">
+          <h2 class="serif">Productos publicados</h2>
+          <div id="list"></div>
+        </section>
+        <a class="btn ghost" href="/">Ver catálogo</a>
+        <button class="btn ghost" style="margin-top: 8px" id="logout">
+          Cerrar sesión
+        </button>
+      </div>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      let auth = sessionStorage.getItem("a") || "",
+        pending = [];
 
-function h(tag, props, ...kids) {
-  const el = document.createElement(tag);
-  for (const k in (props || {})) { if (k === "class") el.className = props[k]; else if (k.startsWith("on")) el[k] = props[k]; else el.setAttribute(k, props[k]); }
-  kids.flat().forEach(c => { if (c != null) el.append(c.nodeType ? c : document.createTextNode(c)); });
-  return el;
-}
+      function h(tag, props, ...kids) {
+        const el = document.createElement(tag);
+        for (const k in props || {}) {
+          if (k === "class") el.className = props[k];
+          else if (k.startsWith("on")) el[k] = props[k];
+          else el.setAttribute(k, props[k]);
+        }
+        kids.flat().forEach((c) => {
+          if (c != null) el.append(c.nodeType ? c : document.createTextNode(c));
+        });
+        return el;
+      }
 
-async function api(body) {
-  const r = await fetch("/api/admin", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Basic " + auth }, body: JSON.stringify(body) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || "Error");
-  return j;
-}
+      async function api(body) {
+        const r = await fetch("/api/admin", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Basic " + auth,
+          },
+          body: JSON.stringify(body),
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || "Error");
+        return j;
+      }
 
-function renderList(ps) {
-  const l = $("list"); l.textContent = "";
-  if (!ps.length) { l.append(h("div", { class: "msg" }, "Aún no hay productos.")); return; }
-  ps.forEach(p => l.append(h("div", { class: "item" },
-    p.images && p.images[0] ? h("img", { src: p.images[0], alt: "" }) : h("div", { class: "nophoto" }),
-    h("div", { class: "info" }, h("b", null, p.name), h("span", null, ({ hombre: "Hombre", mujer: "Mujer", unisex: "Unisex" }[p.category] || p.category) + (p.price ? " · " + p.price : ""))),
-    h("button", { class: "btn danger", onclick: async () => {
-      if (!confirm("¿Eliminar “" + p.name + "”?")) return;
-      try { renderList((await api({ action: "delete", id: p.id })).products); } catch (e) { alert(e.message); }
-    } }, "Eliminar"))));
-}
+      function renderList(ps) {
+        const l = $("list");
+        l.textContent = "";
+        if (!ps.length) {
+          l.append(h("div", { class: "msg" }, "Aún no hay productos."));
+          return;
+        }
+        ps.forEach((p) =>
+          l.append(
+            h(
+              "div",
+              { class: "item" },
+              p.images && p.images[0]
+                ? h("img", { src: p.images[0], alt: "" })
+                : h("div", { class: "nophoto" }),
+              h(
+                "div",
+                { class: "info" },
+                h("b", null, p.name),
+                h(
+                  "span",
+                  null,
+                  ({ hombre: "Hombre", mujer: "Mujer", unisex: "Unisex" }[
+                    p.category
+                  ] || p.category) + (p.price ? " · " + p.price : ""),
+                ),
+              ),
+              h(
+                "button",
+                {
+                  class: "btn danger",
+                  onclick: async () => {
+                    if (!confirm("¿Eliminar “" + p.name + "”?")) return;
+                    try {
+                      renderList(
+                        (await api({ action: "delete", id: p.id })).products,
+                      );
+                    } catch (e) {
+                      alert(e.message);
+                    }
+                  },
+                },
+                "Eliminar",
+              ),
+            ),
+          ),
+        );
+      }
 
-async function enter() {
-  $("login").style.display = "none"; $("app").style.display = "block";
-  const d = await fetch("/api/products").then(r => r.json());
-  renderList(d.products || []);
-}
+      async function enter() {
+        $("login").style.display = "none";
+        $("app").style.display = "block";
+        const d = await fetch("/api/products").then((r) => r.json());
+        renderList(d.products || []);
+      }
 
-$("loginBtn").onclick = async () => {
-  auth = btoa(unescape(encodeURIComponent($("u").value + ":" + $("p").value)));
-  try { await api({ action: "login" }); sessionStorage.setItem("a", auth); enter(); }
-  catch (e) { $("lmsg").textContent = e.message; }
-};
-$("logout").onclick = () => { sessionStorage.removeItem("a"); location.reload(); };
+      $("loginBtn").onclick = async () => {
+        auth = btoa(
+          unescape(encodeURIComponent($("u").value + ":" + $("p").value)),
+        );
+        try {
+          await api({ action: "login" });
+          sessionStorage.setItem("a", auth);
+          enter();
+        } catch (e) {
+          $("lmsg").textContent = e.message;
+        }
+      };
+      $("logout").onclick = () => {
+        sessionStorage.removeItem("a");
+        location.reload();
+      };
 
-function compress(file) {
-  return new Promise((res, rej) => {
-    const r = new FileReader(); r.onerror = rej;
-    r.onload = () => { const im = new Image(); im.onerror = rej; im.onload = () => {
-      const s = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement("canvas");
-      c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
-      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-      res(c.toDataURL("image/jpeg", 0.8)); }; im.src = r.result; };
-    r.readAsDataURL(file);
-  });
-}
+      function compress(file) {
+        return new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onerror = rej;
+          r.onload = () => {
+            const im = new Image();
+            im.onerror = rej;
+            im.onload = () => {
+              const s = Math.min(1, 1400 / Math.max(im.width, im.height)),
+                c = document.createElement("canvas");
+              c.width = Math.round(im.width * s);
+              c.height = Math.round(im.height * s);
+              c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+              res(c.toDataURL("image/jpeg", 0.86));
+            };
+            im.src = r.result;
+          };
+          r.readAsDataURL(file);
+        });
+      }
 
-$("ffiles").onchange = async e => {
-  pending = []; $("prev").textContent = "";
-  for (const f of [...e.target.files].slice(0, 5)) {
-    try { const d = await compress(f); pending.push(d); $("prev").append(h("img", { src: d, alt: "" })); } catch (_) {}
-  }
-};
+      $("ffiles").onchange = async (e) => {
+        pending = [];
+        $("prev").textContent = "";
+        for (const f of [...e.target.files].slice(0, 5)) {
+          try {
+            const d = await compress(f);
+            pending.push(d);
+            $("prev").append(h("img", { src: d, alt: "" }));
+          } catch (_) {}
+        }
+      };
 
-$("addBtn").onclick = async () => {
-  const m = $("msg"); m.className = "msg";
-  if (!$("fname").value.trim()) { m.className = "msg err"; m.textContent = "Escribe el nombre."; return; }
-  $("addBtn").disabled = true; m.textContent = "Subiendo…";
-  try {
-    const j = await api({ action: "add", category: $("fcat").value, name: $("fname").value, price: $("fprice").value, desc: $("fdesc").value, images: pending });
-    renderList(j.products);
-    ["fname", "fprice", "fdesc", "ffiles"].forEach(i => $(i).value = ""); $("prev").textContent = ""; pending = [];
-    m.textContent = "¡Producto publicado!";
-  } catch (e) { m.className = "msg err"; m.textContent = e.message; }
-  $("addBtn").disabled = false;
-};
+      $("addBtn").onclick = async () => {
+        const m = $("msg");
+        m.className = "msg";
+        if (!$("fname").value.trim()) {
+          m.className = "msg err";
+          m.textContent = "Escribe el nombre.";
+          return;
+        }
+        $("addBtn").disabled = true;
+        m.textContent = "Subiendo…";
+        try {
+          const j = await api({
+            action: "add",
+            category: $("fcat").value,
+            name: $("fname").value,
+            price: $("fprice").value,
+            desc: $("fdesc").value,
+            images: pending,
+          });
+          renderList(j.products);
+          ["fname", "fprice", "fdesc", "ffiles"].forEach(
+            (i) => ($(i).value = ""),
+          );
+          $("prev").textContent = "";
+          pending = [];
+          m.textContent = "¡Producto publicado!";
+        } catch (e) {
+          m.className = "msg err";
+          m.textContent = e.message;
+        }
+        $("addBtn").disabled = false;
+      };
 
-if (auth) api({ action: "login" }).then(enter).catch(() => { sessionStorage.removeItem("a"); });
-</script>
-</body>
+      if (auth)
+        api({ action: "login" })
+          .then(enter)
+          .catch(() => {
+            sessionStorage.removeItem("a");
+          });
+    </script>
+  </body>
 </html>
