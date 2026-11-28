@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amarela Parfums · Catálogo de lociones</title>
+<meta name="description" content="Lociones para hombre y mujer. Escríbenos por WhatsApp.">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="top">ATENCIÓN PERSONALIZADA POR WHATSAPP</div>
+<nav class="nav">
+  <a class="brand serif" href="#"><img src="/logo.svg" alt=""><b>AMARELA</b></a>
+  <input id="q" type="search" placeholder="Buscar loción…">
+</nav>
+<section class="hero">
+  <img src="/logo.svg" alt="Amarela Parfums">
+  <h1 class="serif">AMARELA</h1>
+  <div class="sub">PARFUMS</div>
+  <p>Fragancias que dejan huella. Elige la tuya y escríbenos para pedirla.</p>
+  <div class="cta"><button class="fill" data-go="hombre">Para él</button><button data-go="mujer">Para ella</button><button data-go="unisex">Unisex</button></div>
+</section>
+<main id="cat">
+  <div class="tiles">
+    <button class="tile" data-go="hombre"><span class="k">Colección</span><span class="t serif">Hombre</span><small id="nh"></small></button>
+    <button class="tile f" data-go="mujer"><span class="k">Colección</span><span class="t serif">Mujer</span><small id="nm"></small></button>
+    <button class="tile u" data-go="unisex"><span class="k">Colección</span><span class="t serif">Unisex</span><small id="nu"></small></button>
+  </div>
+  <div class="bar"><div class="tabs" id="tabs"></div><div class="count" id="count"></div></div>
+  <div class="grid" id="grid"><div class="empty" style="grid-column:1/-1">Cargando…</div></div>
+</main>
+<footer>
+  <img src="/logo.svg" alt="">
+  <div class="serif" style="font-size:24px;letter-spacing:.14em;color:#fff">AMARELA PARFUMS</div>
+  <p>¿Dudas o pedidos? <a id="flink" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></p>
+  <small>© Amarela Parfums</small>
+</footer>
+<a class="wafab" id="fab" target="_blank" rel="noopener">WhatsApp</a>
+<dialog id="dlg"></dialog>
+<script>
+const WHATSAPP = "573114145452";
+const LABEL = { hombre: "Hombre", mujer: "Mujer", unisex: "Unisex" };
+let products = [], cat = "todos", term = "";
+const $ = id => document.getElementById(id);
+
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const k in (props || {})) {
+    if (k === "class") el.className = props[k];
+    else if (k.startsWith("on")) el[k] = props[k];
+    else el.setAttribute(k, props[k]);
+  }
+  kids.flat().forEach(c => { if (c != null) el.append(c.nodeType ? c : document.createTextNode(c)); });
+  return el;
+}
+const wa = t => "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(t);
+const waLink = p => wa("Hola, estoy interesado en la loción “" + p.name + "”" + (p.price ? " (" + p.price + ")" : "") + ". ¿Me das más información?");
+$("fab").href = $("flink").href = wa("Hola, quiero información sobre sus lociones.");
+
+function photo(p, s) { return h("div", { class: "ph" }, s ? h("img", { src: s, alt: p.name, loading: "lazy" }) : "🧴"); }
+
+function open(p) {
+  const d = $("dlg"); d.textContent = "";
+  let main = photo(p, p.images && p.images[0]);
+  const wrap = h("div", { style: "position:relative" }, main, h("button", { class: "x", onclick: () => d.close(), "aria-label": "Cerrar" }, "✕"));
+  const thumbs = (p.images || []).length > 1 ? h("div", { class: "thumbs" }, p.images.map(s => h("img", { src: s, alt: "", onclick: () => { const n = photo(p, s); main.replaceWith(n); main = n; } }))) : null;
+  d.append(wrap, thumbs, h("div", { class: "in" },
+    h("div", { class: "badge", style: "position:static;align-self:flex-start" }, LABEL[p.category] || p.category),
+    h("h3", { class: "name serif", style: "font-size:32px" }, p.name),
+    p.price ? h("div", { class: "price", style: "padding:0" }, p.price) : null,
+    p.desc ? h("p", { class: "full" }, p.desc) : null,
+    h("a", { class: "btn wa", href: waLink(p), target: "_blank", rel: "noopener" }, "Me interesa · WhatsApp")));
+  d.showModal();
+}
+$("dlg").onclick = e => { if (e.target === $("dlg")) $("dlg").close(); };
+
+function card(p) {
+  const ph = photo(p, p.images && p.images[0]);
+  ph.append(h("span", { class: "badge" }, LABEL[p.category] || p.category));
+  return h("article", { class: "card", onclick: () => open(p) }, ph,
+    h("div", { class: "body" },
+      h("h3", { class: "name serif" }, p.name),
+      p.desc ? h("p", { class: "desc" }, p.desc) : null,
+      p.price ? h("div", { class: "price" }, p.price) : null,
+      h("a", { class: "btn wa", href: waLink(p), target: "_blank", rel: "noopener", onclick: e => e.stopPropagation() }, "Me interesa · WhatsApp")));
+}
+
+function render() {
+  const n = c => products.filter(p => p.category === c).length;
+  $("nh").textContent = n("hombre") + " lociones"; $("nm").textContent = n("mujer") + " lociones"; $("nu").textContent = n("unisex") + " lociones";
+  const t = $("tabs"); t.textContent = "";
+  [["todos", "Todos"], ["hombre", "Hombre"], ["mujer", "Mujer"], ["unisex", "Unisex"]].forEach(([k, l]) =>
+    t.append(h("button", { class: "tab" + (cat === k ? " on" : ""), onclick: () => { cat = k; render(); } }, l)));
+  const q = term.trim().toLowerCase();
+  const list = products.filter(p => (cat === "todos" || p.category === cat) && (!q || (p.name + " " + (p.desc || "")).toLowerCase().includes(q)));
+  $("count").textContent = list.length + (list.length === 1 ? " loción" : " lociones");
+  const g = $("grid"); g.textContent = "";
+  if (!list.length) { g.append(h("div", { class: "empty", style: "grid-column:1/-1" }, products.length ? "No encontramos lociones con esa búsqueda." : "Pronto tendremos lociones para ti.")); return; }
+  list.forEach(p => g.append(card(p)));
+}
+
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { cat = b.dataset.go; render(); $("cat").scrollIntoView(); });
+$("q").oninput = e => { term = e.target.value; if (term) $("cat").scrollIntoView(); render(); };
+render();
+fetch("/api/products").then(r => r.json()).then(d => { products = d.products || []; render(); })
+  .catch(() => { $("grid").textContent = "No se pudo cargar el catálogo. Intenta de nuevo."; });
+</script>
+</body>
+</html>
